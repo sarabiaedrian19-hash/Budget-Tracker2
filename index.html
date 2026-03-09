@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Budget Tracker</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8d448d">
+
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+
+<style>
+body{
+    font-family:sans-serif;
+    background:#8d7b7b;
+    padding:20px;
+    text-align:center;
+}
+h1{
+    color:#161717;
+}
+
+input,select{
+    width:300px;
+    padding:12px;
+    border:none;
+    border-radius:20px;
+    margin-bottom:10px;
+    display:block;
+    margin-left:auto;
+    margin-right:auto;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+button{
+    padding:10px 25px;
+    background:#4CAF50;
+    color:white;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#45a049;
+}
+
+ul{
+    list-style:none;
+    padding:0;
+    max-width:400px;
+    margin:30px auto;
+}
+
+li{
+    background:white;
+    padding:15px;
+    margin-bottom:10px;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    text-align:left;
+}
+
+.title{
+    font-weight:bold;
+    color:#333;
+}
+
+.amount{
+    color:#e53935;
+    font-weight:bold;
+}
+
+.total{
+    font-size:20px;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Budget Tracker</h1>
+
+<input type="text" id="name" placeholder="Expense Name">
+<input type="number" id="amount" placeholder="Amount">
+
+<select id="category">
+<option>Food</option>
+<option>Transport</option>
+<option>School</option>
+<option>Shopping</option>
+<option>Other</option>
+</select>
+
+<button onclick="addExpense()">Add Expense</button>
+
+<div class="total">
+Total Spent: ₱<span id="total">0</span>
+</div>
+
+<ul id="expenseList"></ul>
+
+<script>
+
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+let total = 0;
+
+function saveData(){
+localStorage.setItem("expenses", JSON.stringify(expenses));
+}
+
+function displayExpenses(){
+const list = document.getElementById("expenseList");
+list.innerHTML = "";
+total = 0;
+
+expenses.forEach((expense,index)=>{
+
+const li = document.createElement("li");
+
+li.innerHTML = `
+<span class="title">${expense.name}</span><br>
+Category: ${expense.category}<br>
+Amount: <span class="amount">₱${expense.amount}</span>
+`;
+
+li.onclick = function(){
+expenses.splice(index,1);
+saveData();
+displayExpenses();
+};
+
+list.appendChild(li);
+
+total += Number(expense.amount);
+
+});
+
+document.getElementById("total").innerText = total;
+}
+
+function addExpense(){
+
+const name = document.getElementById("name").value;
+const amount = Number(document.getElementById("amount").value);
+const category = document.getElementById("category").value;
+
+if(name && amount){
+
+
+if(amount < 100){
+alert("Ngayo na pambayad project bisan wala man");
+}
+else if(amount >= 100 && amount < 500){
+alert("Igo pana isa ka semana a");
+}
+else{
+alert("Dako naman iya nakupit");
+}
+
+expenses.push({
+name:name,
+amount:amount,
+category:category
+});
+
+saveData();
+displayExpenses();
+
+document.getElementById("name").value="";
+document.getElementById("amount").value="";
+
+}
+
+}
+
+displayExpenses();
+
+</script>
+
+</body>
+</html>
